@@ -75,17 +75,17 @@ document.addEventListener('DOMContentLoaded', () => {
             ],
             duration: '60 minutos aprox.'
         },
-        'alta-frecuencia': {
-            title: 'Tratamiento de Alta Frecuencia',
+        'limpieza-facial': {
+            title: 'Limpieza Facial Profunda',
             image: 'alta_frecuencia.jpg',
-            description: 'Procedimiento cosmetológico que utiliza electrodos de vidrio que transmiten una corriente suave de alta frecuencia. Genera ozono con propiedades antisépticas, descongestivas y cicatrizantes en la piel y el cuero cabelludo.',
+            description: 'Higiene cutánea clínica integral que elimina impurezas, exceso de sebo y células muertas mediante extracción profesional y terapia descongestiva con alta frecuencia. Devuelve luminosidad, suavidad y prepara la piel para tratamientos avanzados.',
             benefits: [
-                'Acción bactericida y antiséptica (ideal para acné o post-extracción).',
-                'Oxigena el tejido celular y estimula la microcirculación.',
-                'Efecto calmante, antiinflamatorio y refinador de poros.',
-                'Excelente complemento para potenciar tratamientos faciales y capilares.'
+                'Descongestión profunda de piel apagada y poros obstruidos.',
+                'Control de brotes y manejo clínico de acné leve.',
+                'Incluye alta frecuencia bactericida, oxigenante y calmante.',
+                'Base óptima previa para peelings químicos e incluye asesoría de skincare personalizada post-sesión.'
             ],
-            duration: '30 a 45 minutos aprox.'
+            duration: '60 minutos aprox.'
         }
     };
 
@@ -149,8 +149,126 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }, observerOptions);
 
-    const animatedElements = document.querySelectorAll('.card, .about-content, .stat-card, .faq-item, .testimonial-card');
+    const animatedElements = document.querySelectorAll('.card, .about-content, .stat-card, .faq-item, .testimonial-card, .facial-level-card');
     animatedElements.forEach(el => {
         observer.observe(el);
+    });
+
+    // 5. Pestañas Interactivas de Cuidado Facial Clínico
+    const facialTabs = document.querySelectorAll('.facial-tab');
+    const facialPanels = document.querySelectorAll('.facial-panel');
+    const levelJumpButtons = document.querySelectorAll('[data-jump-tab]');
+
+    function activateFacialTab(tabKey) {
+        facialTabs.forEach(tab => {
+            const isMatch = tab.getAttribute('data-tab') === tabKey;
+            tab.classList.toggle('active', isMatch);
+            tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+        facialPanels.forEach(panel => {
+            const isMatch = panel.getAttribute('data-panel') === tabKey;
+            panel.classList.toggle('active', isMatch);
+        });
+    }
+
+    facialTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            activateFacialTab(tab.getAttribute('data-tab'));
+        });
+    });
+
+    levelJumpButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetTab = btn.getAttribute('data-jump-tab');
+            activateFacialTab(targetTab);
+            const protocolsEl = document.getElementById('protocolos-faciales');
+            if (protocolsEl) {
+                protocolsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
+    // 6. Lightbox de Presentación (10 Láminas de Cuidado Facial)
+    const facialSlides = [
+        { src: 'cuidado-facial/01-portada.png', title: 'Cuidado Facial Clínico y Personalizado — Claudia Flores' },
+        { src: 'cuidado-facial/02-niveles-renovacion.jpg', title: 'Enfoque Clínico: Tres Niveles de Renovación Cutánea' },
+        { src: 'cuidado-facial/03-asesoria-skincare.jpg', title: 'Diagnóstico y Rutina: Asesoría de Skincare Personalizada' },
+        { src: 'cuidado-facial/04-limpieza-facial.jpg', title: 'Higiene Cutánea Clínica: Limpieza Facial Profunda' },
+        { src: 'cuidado-facial/05-peeling-piel-acneica.jpg', title: 'Peeling Seborregulador: Peeling para Piel Acneica' },
+        { src: 'cuidado-facial/06-peeling-piel-sensible.jpg', title: 'Renovación Delicada: Peeling para Piel Sensible' },
+        { src: 'cuidado-facial/07-peeling-pieles-maduras.jpg', title: 'Reafirmación y Revitalización: Peeling para Pieles Maduras' },
+        { src: 'cuidado-facial/08-peeling-manchas.jpg', title: 'Protocolo Despigmentante: Peeling para Manchas' },
+        { src: 'cuidado-facial/09-portafolio-servicios.jpg', title: 'Guía de Tratamientos: Portafolio de Servicios Faciales' },
+        { src: 'cuidado-facial/10-agenda-evaluacion.png', title: 'Agenda tu Evaluación — Claudia Flores (+56 9 6865 3021)' }
+    ];
+
+    const lightbox = document.getElementById('slide-lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+    const lightboxClose = document.getElementById('lightbox-close');
+    const lightboxPrev = document.getElementById('lightbox-prev');
+    const lightboxNext = document.getElementById('lightbox-next');
+    const slideTriggers = document.querySelectorAll('.open-slide-lightbox');
+
+    let currentSlideIndex = 0;
+
+    function renderLightboxSlide(index) {
+        currentSlideIndex = (index + facialSlides.length) % facialSlides.length;
+        const slide = facialSlides[currentSlideIndex];
+        if (lightboxImg && lightboxTitle && lightboxCounter) {
+            lightboxImg.src = slide.src;
+            lightboxImg.alt = slide.title;
+            lightboxTitle.textContent = slide.title;
+            lightboxCounter.textContent = `${currentSlideIndex + 1} / ${facialSlides.length}`;
+        }
+    }
+
+    function openLightbox(index) {
+        if (!lightbox) return;
+        renderLightboxSlide(index);
+        lightbox.classList.add('show');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove('show');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    slideTriggers.forEach(trigger => {
+        const handleOpen = () => {
+            const idx = parseInt(trigger.getAttribute('data-slide-index'), 10);
+            if (!Number.isNaN(idx)) {
+                openLightbox(idx);
+            }
+        };
+        trigger.addEventListener('click', handleOpen);
+        trigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleOpen();
+            }
+        });
+    });
+
+    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+    if (lightboxPrev) lightboxPrev.addEventListener('click', () => renderLightboxSlide(currentSlideIndex - 1));
+    if (lightboxNext) lightboxNext.addEventListener('click', () => renderLightboxSlide(currentSlideIndex + 1));
+
+    if (lightbox) {
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (!lightbox || !lightbox.classList.contains('show')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') renderLightboxSlide(currentSlideIndex - 1);
+        if (e.key === 'ArrowRight') renderLightboxSlide(currentSlideIndex + 1);
     });
 });
